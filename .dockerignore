@@ -1,0 +1,13 @@
+upstream/CloudComparer/.git
+upstream/CloudComparer/.github
+upstream/CloudComparer/.DS_Store
+upstream/CloudComparer/Gemfile*
+upstream/CloudComparer/_site
+node_modules
+npm-debug.log
+.env
+.vscode
+.idea
+Dockerfile
+docker-compose.yml
+

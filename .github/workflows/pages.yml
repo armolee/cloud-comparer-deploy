@@ -1,0 +1,64 @@
+name: Deploy CloudComparer to GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout deployment repo
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream CloudComparer
+        uses: actions/checkout@v4
+        with:
+          repository: ilyas-it83/CloudComparer
+          path: upstream/CloudComparer
+          fetch-depth: 1
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+
+      - name: Install Jekyll deps
+        working-directory: upstream/CloudComparer
+        run: |
+          gem install bundler -N
+          bundle config set path 'vendor/bundle'
+          bundle install --without development --retry 3
+
+      - name: Build site
+        working-directory: upstream/CloudComparer
+        run: |
+          JEKYLL_ENV=production bundle exec jekyll build -d ../../_site
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
+
